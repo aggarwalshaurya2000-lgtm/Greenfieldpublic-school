@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}{{ school }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/apple.css') }}">
+</head>
+<body>
+  <header class="ap-nav">
+    <div class="ap-nav-inner">
+      <a class="ap-brand" href="/">
+        <span class="ap-brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span>{{ school }}</span>
+      </a>
+
+      <nav class="ap-links" id="ap-links" aria-label="Primary">
+        <a href="/">Overview</a>
+        <a href="/results">Results</a>
+        <a href="/apply">Admissions</a>
+        <a href="/store">Store</a>
+        {% if session.role == 'staff' %}
+          <a href="/students">Students</a>
+          <a href="/teachers">Faculty</a>
+          <a href="/calendar">Calendar</a>
+        {% endif %}
+        {% if session.uid %}
+          <a href="/dash">Portal</a>
+        {% endif %}
+      </nav>
+
+      <div class="ap-nav-actions">
+        {% if session.uid %}
+          <a class="ap-user-pill" href="/dash" title="Open your portal">
+            <span class="ap-dot"></span>
+            <span>{{ session.name }}</span>
+          </a>
+          <a class="btn sm soft" href="/logout">Log out</a>
+        {% else %}
+          <a class="btn sm soft" href="/apply">Apply</a>
+          <a class="btn sm" href="/login">Sign in</a>
+        {% endif %}
+        <button type="button" class="ap-burger" id="ap-burger" aria-label="Toggle menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% with msgs = get_flashed_messages() %}
+    {% if msgs or (session.share and session.role == 'staff') %}
+      <div class="flash-wrap noprint">
+        {% for m in msgs %}
+          <div class="flash"><span>{{ m }}</span></div>
+        {% endfor %}
+        {% if session.share and session.role == 'staff' %}
+          <div class="flash">
+            <span><strong>Saved:</strong> {{ session.share.text }}</span>
+            <form method="post" action="/share" style="display:flex;gap:.5rem;align-items:center">
+              <input type="hidden" name="t" value="{{ session.t }}">
+              <button class="btn sm" name="go" value="1">Send changes to parent</button>
+              <button class="btn sm soft">Skip</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block full %}{% endblock %}
+
+  {% if self.body() | trim %}
+    <main class="ap-main">
+      <div class="container">
+        {% if request.path != '/' %}
+          <div class="noprint" style="margin-bottom:1.3rem">
+            <a class="btn sm soft" href="#" onclick="history.back();return false">&larr; Back</a>
+          </div>
+        {% endif %}
+        {% block body %}{% endblock %}
+      </div>
+    </main>
+  {% endif %}
+
+  <dialog id="ap-lightbox" style="padding:0;background:#000;max-width:920px;border:0;overflow:hidden">
+    <img id="ap-lightbox-img" alt="Preview" style="width:100%;max-height:82vh;object-fit:contain">
+    <form method="dialog" style="padding:.8rem 1rem;background:#111;display:flex;justify-content:flex-end">
+      <button class="btn sm alt">Close</button>
+    </form>
+  </dialog>
+
+  <footer class="ap-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="ap-brand" style="margin-bottom:.7rem">
+            <span class="ap-brand-mark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            <span>{{ school }}</span>
+          </div>
+          <p style="margin:0;max-width:34ch;line-height:1.55">A modern, transparent learning community connecting classrooms, parents, fees, and achievements in real time.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Admissions</h4>
+          <a href="/apply/student">Student Admission</a>
+          <a href="/apply/teacher">Faculty Careers</a>
+          <a href="/results">Results &amp; Honours</a>
+          <a href="/store">School Store</a>
+        </div>
+        <div class="footer-col">
+          <h4>Portals</h4>
+          <a href="/login">Parent &amp; Student Login</a>
+          <a href="/login">Teacher Desk</a>
+          <a href="/login">School Office</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="tel:+917894564562">+91 7894564562</a>
+          <a href="/#faq">Admissions FAQ</a>
+          <a href="/#notices">Latest Notices</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {{ school }}. All rights reserved.</span>
+        <span>Managed and made by <strong>Shaurya Aggarwal</strong> &middot; <a href="tel:+917894564562">+91 7894564562</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

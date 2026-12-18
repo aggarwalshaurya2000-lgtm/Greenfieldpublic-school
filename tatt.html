@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Daily Roll Call</div>
+    <h2 style="margin:0">Mark Attendance</h2>
+  </div>
+</div>
+
+{% if kids is none %}
+  <div class="panel"><p style="margin:0">No class is assigned to you yet. Please ask the school office.</p></div>
+{% else %}
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h3 style="margin:0">Class {{ t.cls }}, Section {{ t.sec }}</h3>
+        <span class="mut" style="font-size:.9rem">Select Present or Absent for students, then click <strong>Update Attendance</strong> to save and publish to student accounts.</span>
+      </div>
+      <form style="display:flex;gap:.6rem;align-items:center">
+        <input type="date" name="d" value="{{ day }}" style="width:auto">
+        <button class="btn sm soft">Load Date</button>
+      </form>
+    </div>
+
+    <form method="post" action="/teacher/attendance/update">
+      <input type="hidden" name="t" value="{{ session.t }}">
+      <input type="hidden" name="day" value="{{ day }}">
+
+      <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap">
+        <button type="button" class="btn sm soft" onclick="markAll('P')">Mark All Present</button>
+        <button type="button" class="btn sm soft" onclick="markAll('A')">Mark All Absent</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>School ID</th><th>Attendance</th></tr></thead>
+          <tbody>
+            {% for k in kids %}
+              {% set s = rec.get(k.uid) %}
+              <tr>
+                <td><strong>{{ k.name }}</strong></td>
+                <td class="mono mut">{{ k.uid }}</td>
+                <td>
+                  {% if s in ('M','H') %}
+                    <span class="badge amber">{{ lbl[s] }} (set by office)</span>
+                  {% else %}
+                    <input type="hidden" name="status_{{ k.uid }}" id="st-{{ k.uid }}" value="{{ s or '' }}">
+                    <div style="display:flex;gap:.45rem;flex-wrap:wrap" data-uid="{{ k.uid }}">
+                      <button type="button" class="btn sm {{ 'green' if s == 'P' else 'soft' }}" onclick="pickAtt('{{ k.uid }}', 'P', this)">Present</button>
+                      <button type="button" class="btn sm {{ 'danger' if s == 'A' else 'soft' }}" onclick="pickAtt('{{ k.uid }}', 'A', this)">Absent</button>
+                    </div>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="mut">No students in your class yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if kids %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.3rem;padding-top:1rem;border-top:1px solid var(--line)">
+          <span class="mut" style="font-size:.88rem">Changes are not visible to students until you click Update Attendance.</span>
+          <button class="btn lg">Update Attendance &rarr;</button>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+{% endif %}
+
+<script>
+function pickAtt(uid, val, btn) {
+  var inp = document.getElementById('st-' + uid);
+  if (!inp) return;
+  inp.value = val;
+  var group = btn.parentElement;
+  var btns = group.querySelectorAll('button');
+  btns[0].className = 'btn sm ' + (val === 'P' ? 'green' : 'soft');
+  btns[1].className = 'btn sm ' + (val === 'A' ? 'danger' : 'soft');
+}
+function markAll(val) {
+  document.querySelectorAll('[data-uid]').forEach(function (group) {
+    var uid = group.getAttribute('data-uid');
+    var btns = group.querySelectorAll('button');
+    pickAtt(uid, val, val === 'P' ? btns[0] : btns[1]);
+  });
+}
+</script>
+{% endblock %}

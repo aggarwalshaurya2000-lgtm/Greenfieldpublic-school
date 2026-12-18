@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Fees &amp; Receipts</div>
+    <h2 style="margin:0">{{ me.name }} <span class="mut" style="font-weight:500;font-size:1.1rem">Class {{ me.cls }} &middot; <span class="mono">{{ me.uid }}</span></span></h2>
+  </div>
+  {% if due %}
+    <a class="btn" href="/pay">Pay &#8377;{{ due }} via UPI &rarr;</a>
+  {% else %}
+    <span class="badge green">All Fees Paid</span>
+  {% endif %}
+</div>
+
+<div class="grid">
+  <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;background:{{ 'linear-gradient(135deg,#fff,#f0f7ff)' if due else 'linear-gradient(135deg,#fff,#f0fdf4)' }}">
+    <div>
+      <span class="kpi-label">Amount Currently Due</span>
+      <div class="big num" style="color:{{ 'var(--blue)' if due else 'var(--green)' }}">&#8377;{{ due }}</div>
+      <p class="mut" style="font-size:.9rem;margin-top:.6rem">
+        {% if due %}Pay via UPI QR and submit your reference number for instant verification.{% else %}Your account has zero pending dues.{% endif %}
+      </p>
+    </div>
+    {% if due %}
+      <div style="margin-top:1rem"><a class="btn" href="/pay" style="width:100%">Pay Now &rarr;</a></div>
+    {% endif %}
+  </div>
+
+  <div class="panel" style="grid-column:span 1">
+    <h3>Fee Breakdown</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fee</th><th>Due date</th><th>Paid / Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for f in fees %}
+            <tr>
+              <td><strong>{{ f.title }}</strong></td>
+              <td class="mono">{{ f.due }}</td>
+              <td class="num">&#8377;{{ f.paid }} / &#8377;{{ f.amount }}</td>
+              <td>
+                {% if f.paid >= f.amount %}
+                  <span class="badge green">Paid</span>
+                {% else %}
+                  <span class="badge amber">Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="mut">No fees added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="rec">
+  <h3>Official Receipts</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date &amp; Time</th><th>Amount</th><th>Mode</th><th>Receipt</th></tr></thead>
+      <tbody>
+        {% for p in pays %}
+          <tr>
+            <td class="mono">{{ p.ts }}</td>
+            <td class="num"><strong>&#8377;{{ p.amount }}</strong></td>
+            <td><span class="badge">{{ p.mode }}</span></td>
+            <td><a class="btn sm soft" href="/receipt/{{ p.id }}">View &amp; Print &rarr;</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="mut">No payments recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

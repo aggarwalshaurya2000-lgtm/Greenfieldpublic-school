@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Announcements &amp; Achievements</div>
+    <h2 style="margin:0">{{ title or 'Results & Honours' }}</h2>
+  </div>
+</div>
+
+<div class="news-grid">
+  {% for p in posts %}
+    <article class="news-card">
+      {% if p.img %}
+        <img class="news-img" src="/static/uploads/{{ p.img }}" alt="{{ p.title }}" data-zoom>
+      {% endif %}
+      <div class="news-body">
+        <h3 style="margin-bottom:.45rem">{{ p.title }}</h3>
+        <p class="mut" style="margin:0;white-space:pre-line">{{ p.body }}</p>
+        <div class="news-meta">{{ p.ts }}</div>
+      </div>
+    </article>
+  {% else %}
+    <div class="panel" style="grid-column:1/-1;text-align:center;padding:3rem 1.5rem">
+      <h3 style="margin-bottom:.4rem">Nothing posted yet</h3>
+      <p class="mut" style="margin:0">No items have been published in this section yet.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

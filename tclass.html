@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Class Roster</div>
+    <h2 style="margin:0">My Class{% if kids is not none %} &middot; {{ t.cls }}{{ t.sec }}{% endif %}</h2>
+  </div>
+  <a class="btn soft" href="/teacher/directory">Search Any Student &amp; Parent Contact &rarr;</a>
+</div>
+
+{% if kids is none %}
+  <div class="panel">
+    <p style="margin:0">No class is assigned to you yet. You can still use the <a href="/teacher/directory">Student Directory</a> to search any student and view parent contact info.</p>
+  </div>
+{% else %}
+  <div class="tile-grid">
+    {% for k in kids %}
+      <button type="button" class="tile" style="text-align:left;cursor:pointer" onclick="document.getElementById('d-{{ k.uid }}').showModal()">
+        <div>
+          <span class="badge blue mono">{{ k.uid }}</span>
+          <h3 style="margin-top:.7rem">{{ k.name }}</h3>
+          <span>Parent WhatsApp: {{ k.phone or 'Not provided' }}</span>
+        </div>
+        <span class="tile-arrow">Write Remark &rarr;</span>
+      </button>
+    {% else %}
+      <div class="panel" style="grid-column:1/-1"><p class="mut" style="margin:0">No students in your class yet.</p></div>
+    {% endfor %}
+  </div>
+
+  {% for k in kids %}
+    <dialog id="d-{{ k.uid }}">
+      <div class="sec-kicker">Student Profile</div>
+      <h3 style="margin-bottom:.8rem;font-size:1.35rem">{{ k.name }}</h3>
+      <table>
+        <tr><th>Student ID</th><td class="mono">{{ k.uid }}</td></tr>
+        <tr><th>Parent Contact</th><td class="mono">{{ k.phone or '—' }}</td></tr>
+        <tr><th>Password</th><td class="mut">Hidden for security. Ask the office to reset it.</td></tr>
+      </table>
+
+      <form method="post" action="/remark" style="margin-top:1rem">
+        <input type="hidden" name="t" value="{{ session.t }}">
+        <input type="hidden" name="uid" value="{{ k.uid }}">
+        <label>Class teacher remark</label>
+        <textarea name="body" rows="3" required placeholder="Share positive feedback or notes for the student & parents..."></textarea>
+        <div style="display:flex;gap:.5rem;margin-top:1rem">
+          <button class="btn">Save Remark</button>
+          <button class="btn soft" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  {% endfor %}
+{% endif %}
+{% endblock %}

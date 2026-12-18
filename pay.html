@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel" style="max-width:480px;margin:auto;text-align:center">
+  <div class="sec-kicker">UPI Checkout</div>
+  <h2 style="margin-bottom:.3rem">Pay &#8377;{{ due }}</h2>
+  {% if due %}
+    <p class="mut" style="margin-top:0;font-size:.92rem">Scan with GPay, PhonePe, Paytm, or any BHIM UPI app.</p>
+    <div style="display:inline-block;padding:1rem;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--sh-sm);margin:.6rem 0 1rem">
+      <img src="/qr.png" alt="UPI QR code" width="240" height="240">
+    </div>
+    <div style="margin-bottom:1.4rem">
+      <a class="btn" href="{{ link }}">Open UPI App &rarr;</a>
+    </div>
+
+    <div style="text-align:left;padding-top:1.2rem;border-top:1px solid var(--line)">
+      <h3 style="margin-bottom:.25rem">Confirm Your Payment</h3>
+      <p class="mut" style="margin-top:0;font-size:.86rem">After paying, enter your UPI transaction ID so the office can issue your WhatsApp receipt.</p>
+      <form method="post" action="/pay/claim">
+        <input type="hidden" name="t" value="{{ session.t }}">
+        <label>Amount paid (&#8377;)</label>
+        <input name="amount" type="number" min="1" value="{{ due }}" required>
+        <label>UPI transaction ID / UTR</label>
+        <input name="txn" required placeholder="12-digit UTR or reference ID">
+        <button class="btn green lg" style="width:100%;margin-top:1.15rem">I have paid &middot; Send my receipt</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="mut">Nothing is due at this moment.</p>
+    <a class="btn soft" href="/me/fees">Back to Fees</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Official Campus Outfitter</div>
+    <h2 style="margin:0">{{ school }} Store</h2>
+    <p class="mut" style="margin:.35rem 0 0">Book sets for every class, tailored uniforms, shoes, lunch boxes, bottles, notebooks &amp; pens. Collect at the School Book Shop or choose Home Delivery.</p>
+  </div>
+  <a class="btn soft" href="#bag-panel">Bag (<span id="bag-count">0</span>)</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1.45fr 1fr;gap:1.5rem;align-items:start" class="store-layout">
+  <!-- Product Grid -->
+  <div>
+    <div class="seg-control light" style="margin-bottom:1.2rem" id="cat-filters">
+      <button type="button" class="seg-btn active" onclick="filterStore('all', this)">All Items</button>
+      <button type="button" class="seg-btn" onclick="filterStore('books', this)">Book Sets</button>
+      <button type="button" class="seg-btn" onclick="filterStore('apparel', this)">Uniform &amp; Shoes</button>
+      <button type="button" class="seg-btn" onclick="filterStore('essentials', this)">Lunch, Bottles &amp; Stationery</button>
+    </div>
+
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
+      {% for item in catalog %}
+        <div class="panel store-card" data-cat="{{ item.cat }}" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:.8rem">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem">
+              <span class="badge {{ item.badge_color }}">{{ item.tag }}</span>
+              <strong class="num" style="font-size:1.15rem;color:var(--ink)" id="price-{{ item.id }}">&#8377;{{ item.variants[0].price }}</strong>
+            </div>
+            <h3 style="margin:.75rem 0 .3rem">{{ item.name }}</h3>
+            <p class="mut" style="margin:0;font-size:.88rem">{{ item.desc }}</p>
+          </div>
+
+          <div>
+            <label style="margin-top:.4rem">{{ item.variant_label }}</label>
+            <select id="var-{{ item.id }}" onchange="updatePrice('{{ item.id }}')">
+              {% for v in item.variants %}
+                <option value="{{ v.label }}" data-price="{{ v.price }}">{{ v.label }} &mdash; &#8377;{{ v.price }}</option>
+              {% endfor %}
+            </select>
+            <button type="button" class="btn sm" style="width:100%;margin-top:.75rem" onclick="addToBag('{{ item.id }}', '{{ item.name|e }}')">Add to Bag +</button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Checkout & Bag Panel -->
+  <div class="panel" id="bag-panel" style="position:sticky;top:76px;box-shadow:var(--sh-md)">
+    <div class="panel-header" style="margin-bottom:.75rem">
+      <h3 style="margin:0">Your Bag</h3>
+      <button type="button" class="btn sm soft" onclick="clearBag()">Clear</button>
+    </div>
+
+    <div id="bag-items" style="display:grid;gap:.6rem;margin-bottom:1rem">
+      <p class="mut" style="margin:0;font-size:.9rem">Your bag is empty. Select a class book set, uniform size, shoe size, or stationery item.</p>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.85rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:1rem">
+      <span class="mut" style="font-weight:600">Total Amount</span>
+      <strong class="big num" style="font-size:1.6rem;margin:0" id="bag-total">&#8377;0</strong>
+    </div>
+
+    <form method="post" action="/store/order" onsubmit="return submitOrder()">
+      <input type="hidden" name="t" value="{{ session.t }}">
+      <input type="hidden" name="items_json" id="items-json">
+
+      <label>How would you like to receive your order?</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.35rem">
+        <label style="margin:0;padding:.65rem .75rem;border:1px solid var(--line-strong);border-radius:var(--r-xs);display:flex;gap:.45rem;align-items:center;cursor:pointer;background:var(--bg-soft);font-size:.85rem">
+          <input type="radio" name="method" value="School Book Shop Pickup" checked onchange="toggleDelivery()">
+          <span>Collect at School Book Shop</span>
+        </label>
+        <label style="margin:0;padding:.65rem .75rem;border:1px solid var(--line-strong);border-radius:var(--r-xs);display:flex;gap:.45rem;align-items:center;cursor:pointer;background:var(--bg-soft);font-size:.85rem">
+          <input type="radio" name="method" value="Home Delivery" onchange="toggleDelivery()">
+          <span>Home Delivery</span>
+        </label>
+      </div>
+
+      <div id="delivery-box" hidden>
+        <label>Home Delivery Address</label>
+        <textarea name="address" id="delivery-address" rows="2" placeholder="House no., street, locality, landmark, PIN code"></textarea>
+      </div>
+
+      <label>Student / Parent Name</label>
+      <input name="buyer" required value="{{ session.name or '' }}" placeholder="Full name">
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:.65rem">
+        <div>
+          <label>WhatsApp Number</label>
+          <input name="phone" required inputmode="tel" placeholder="10-digit number">
+        </div>
+        <div>
+          <label>Student ID (optional)</label>
+          <input name="student_uid" value="{{ session.uid if session.role == 'student' else '' }}" placeholder="e.g. 110322">
+        </div>
+      </div>
+
+      <button class="btn lg" style="width:100%;margin-top:1.15rem">Place Store Order &rarr;</button>
+    </form>
+  </div>
+</div>
+
+<style>
+@media (max-width: 900px) { .store-layout { grid-template-columns: 1fr !important; } }
+</style>
+
+<script>
+var bag = [];
+function filterStore(cat, btn) {
+  document.querySelectorAll('#cat-filters .seg-btn').forEach(function (b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelectorAll('.store-card').forEach(function (card) {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+function updatePrice(id) {
+  var sel = document.getElementById('var-' + id);
+  var opt = sel.options[sel.selectedIndex];
+  document.getElementById('price-' + id).innerHTML = '&#8377;' + opt.dataset.price;
+}
+function addToBag(id, name) {
+  var sel = document.getElementById('var-' + id);
+  var opt = sel.options[sel.selectedIndex];
+  var variant = opt.value;
+  var price = parseInt(opt.dataset.price, 10);
+  var existing = bag.find(function (x) { return x.id === id && x.variant === variant; });
+  if (existing) existing.qty += 1;
+  else bag.push({ id: id, name: name, variant: variant, price: price, qty: 1 });
+  renderBag();
+}
+function chgQty(idx, delta) {
+  bag[idx].qty += delta;
+  if (bag[idx].qty <= 0) bag.splice(idx, 1);
+  renderBag();
+}
+function clearBag() { bag = []; renderBag(); }
+function renderBag() {
+  var box = document.getElementById('bag-items');
+  var cnt = document.getElementById('bag-count');
+  var totEl = document.getElementById('bag-total');
+  var total = 0, qty = 0;
+  if (!bag.length) {
+    box.innerHTML = '<p class="mut" style="margin:0;font-size:.9rem">Your bag is empty. Select a class book set, uniform size, shoe size, or stationery item.</p>';
+    cnt.textContent = '0';
+    totEl.innerHTML = '&#8377;0';
+    return;
+  }
+  box.innerHTML = '';
+  bag.forEach(function (item, i) {
+    total += item.price * item.qty;
+    qty += item.qty;
+    var row = document.createElement('div');
+    row.style = 'display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem .75rem;background:var(--bg-soft);border-radius:var(--r-xs);border:1px solid var(--line)';
+    row.innerHTML = '<div style="min-width:0"><strong style="font-size:.9rem;display:block">' + item.name + '</strong><small class="mut">' + item.variant + ' &middot; &#8377;' + item.price + '</small></div>' +
+      '<div style="display:flex;align-items:center;gap:.35rem;flex-shrink:0">' +
+      '<button type="button" class="btn sm soft" style="padding:.2rem .55rem" onclick="chgQty(' + i + ',-1)">-</button>' +
+      '<span class="mono" style="font-weight:700;min-width:18px;text-align:center">' + item.qty + '</span>' +
+      '<button type="button" class="btn sm soft" style="padding:.2rem .55rem" onclick="chgQty(' + i + ',1)">+</button></div>';
+    box.appendChild(row);
+  });
+  cnt.textContent = qty;
+  totEl.innerHTML = '&#8377;' + total.toLocaleString('en-IN');
+}
+function toggleDelivery() {
+  var isHome = document.querySelector('input[name="method"][value="Home Delivery"]').checked;
+  document.getElementById('delivery-box').hidden = !isHome;
+  document.getElementById('delivery-address').required = isHome;
+}
+function submitOrder() {
+  if (!bag.length) { alert('Please add at least one item to your bag first.'); return false; }
+  document.getElementById('items-json').value = JSON.stringify(bag);
+  return true;
+}
+</script>
+{% endblock %}

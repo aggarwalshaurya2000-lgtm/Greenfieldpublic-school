@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker"><a href="/students/{{ n }}">Class {{ n }}</a> &middot; Section {{ x }}</div>
+    <h2 style="margin:0">Class {{ n }} &mdash; Section {{ x }}</h2>
+  </div>
+  <button class="btn soft" id="selbtn" onclick="selmode()">Bulk Edit</button>
+</div>
+
+<form method="post" action="/students/bulk" onsubmit="return confirm('Apply this action? Parents will be notified on WhatsApp.')">
+  <input type="hidden" name="t" value="{{ session.t }}">
+  <div class="panel">
+    <div style="display:grid;gap:.55rem">
+      {% for k in kids %}
+        <div style="display:flex;gap:.7rem;align-items:center">
+          <input type="checkbox" class="pick" name="uid" value="{{ k.uid }}" hidden>
+          <button type="button" class="btn soft" style="flex:1;justify-content:space-between;border-radius:var(--r-sm);padding:.8rem 1rem" onclick="document.getElementById('d-{{ k.uid }}').showModal()">
+            <span><strong>{{ k.name }}</strong> <span class="mono mut" style="margin-left:.5rem">{{ k.uid }}</span></span>
+            <span>
+              {% if k.status %}<span class="badge red">{{ k.status }}</span>{% endif %}
+              {% if k.due > 0 %}<span class="badge amber">&#8377;{{ k.due }} due</span>{% else %}<span class="badge green">Paid</span>{% endif %}
+            </span>
+          </button>
+        </div>
+      {% else %}
+        <p class="mut" style="margin:0">No students in this section.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="bar" class="panel" hidden>
+    <h3>Bulk Actions</h3>
+    <label>Action</label>
+    <select name="action" onchange="actchg(this.value)">
+      <option value="suspend">Suspend</option>
+      <option value="rusticate">Rusticate</option>
+      <option value="remove">Remove</option>
+      <option value="section">Change section</option>
+    </select>
+    <div id="days"><label>Number of days to suspend</label><input type="number" name="days" min="1" value="3"></div>
+    <div id="newsec" hidden><label>Move to section</label><select name="newsec">{% for y in 'ABCDEF' %}<option>{{ y }}</option>{% endfor %}</select></div>
+    <p style="margin-top:1rem"><button class="btn">Apply to Selected</button></p>
+  </div>
+</form>
+
+{% for k in kids %}
+  <dialog id="d-{{ k.uid }}">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div>
+        <div class="sec-kicker" style="margin-bottom:.15rem">Student Record</div>
+        <h3 style="margin:0;font-size:1.35rem">{{ k.name }}</h3>
+      </div>
+      <button type="button" class="btn sm soft" onclick="document.getElementById('e-{{ k.uid }}').hidden=false;this.hidden=true">Edit</button>
+    </div>
+
+    <table>
+      <tr><th>ID</th><td class="mono">{{ k.uid }}</td></tr>
+      <tr><th>Class &amp; Section</th><td>Class {{ n }} &middot; {{ x }}</td></tr>
+      <tr><th>Parent WhatsApp</th><td class="mono">{{ k.phone or '—' }}</td></tr>
+      <tr><th>Fee Due</th><td class="num"><strong>&#8377;{{ k.due }}</strong></td></tr>
+      {% if k.status %}<tr><th>Status</th><td><span class="badge red">{{ k.status }}{% if k.until %} until {{ k.until }}{% endif %}</span></td></tr>{% endif %}
+    </table>
+
+    <div id="e-{{ k.uid }}" hidden style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <form method="post" action="/student/{{ k.uid }}/edit">
+        <input type="hidden" name="t" value="{{ session.t }}">
+        <label>Name</label><input name="name" value="{{ k.name }}" required>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:.75rem">
+          <div><label>Class</label><select name="cls">{% for c in range(1,13) %}<option value="{{ c }}" {{ 'selected' if c == n }}>Class {{ c }}</option>{% endfor %}</select></div>
+          <div><label>Section</label><select name="sec">{% for y in 'ABCDEF' %}<option {{ 'selected' if y == x }}>{{ y }}</option>{% endfor %}</select></div>
+        </div>
+        <label>Parent WhatsApp</label><input name="phone" value="{{ k.phone }}" required>
+        <p style="margin-top:1rem"><button class="btn">Save Changes</button></p>
+      </form>
+
+      <form method="post" action="/att/set" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)">
+        <input type="hidden" name="t" value="{{ session.t }}"><input type="hidden" name="uid" value="{{ k.uid }}">
+        <div style="flex:1"><label>Attendance date</label><input type="date" name="day" required></div>
+        <div style="flex:1"><label>Status</label><select name="status"><option value="P">Present</option><option value="A">Absent</option><option value="M">Medical leave</option><option value="H">Holiday</option></select></div>
+        <button class="btn sm">Set</button>
+      </form>
+
+      <form method="post" action="/student/{{ k.uid }}/reset" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)">
+        <input type="hidden" name="t" value="{{ session.t }}">
+        <label>Reset password</label>
+        <input name="pw" placeholder="Blank = last 4 digits of ID">
+        <p style="margin-top:.75rem"><button class="btn sm soft">Reset Password</button></p>
+      </form>
+
+      {% if k.status %}
+        <form method="post" action="/student/{{ k.uid }}/reinstate"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm green">Reinstate Student</button></form>
+      {% endif %}
+    </div>
+
+    <form method="dialog" style="margin-top:1rem"><button class="btn soft">Close</button></form>
+  </dialog>
+{% endfor %}
+
+<script>
+function selmode() {
+  var b = document.getElementById('bar'), on = b.hidden;
+  b.hidden = !on;
+  document.querySelectorAll('.pick').forEach(function (c) { c.hidden = !on; c.checked = false; });
+  document.getElementById('selbtn').textContent = on ? 'Done' : 'Bulk Edit';
+}
+function actchg(v) {
+  document.getElementById('days').hidden = v !== 'suspend';
+  document.getElementById('newsec').hidden = v !== 'section';
+}
+var o = new URLSearchParams(location.search).get('open');
+if (o) { var d = document.getElementById('d-' + o); if (d) d.showModal(); }
+</script>
+{% endblock %}

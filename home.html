@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+{% block full %}
+<!-- 1. HERO SHOWCASE -->
+<section class="hero-wrap">
+  <div class="container">
+    <div class="hero-center reveal in">
+      <div class="eyebrow">
+        <span class="ap-dot"></span>
+        <span>Admissions Open &middot; Classes I to XII &middot; Session 2026&ndash;27</span>
+      </div>
+      <h1>Education, <span class="grad-text">reimagined</span><br>for clarity and excellence.</h1>
+      <p class="hero-sub">
+        {{ school }} pairs future-ready academics with an effortless digital campus &mdash; online admissions, instant UPI fee receipts, live attendance, and direct WhatsApp updates for every family.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn lg" href="/apply">Apply for Admission &rarr;</a>
+        <a class="btn lg soft" href="/login">Parent &amp; Student Portal</a>
+      </div>
+    </div>
+
+    <div class="hero-stage reveal">
+      <img class="hero-stage-img" src="{{ url_for('static', filename='img/campus-hero.jpg') }}" alt="{{ school }} modern sunlit campus">
+      <div class="hero-stage-overlay">
+        <div class="float-cards">
+          <div class="glass-pill-card">
+            <small>WhatsApp Receipt Engine</small>
+            <strong>Confirmed &amp; Signed in Seconds</strong>
+          </div>
+          <div class="glass-pill-card">
+            <small>Student Attendance</small>
+            <strong>Live Calendar &amp; Term Analytics</strong>
+          </div>
+          <div class="glass-pill-card">
+            <small>Senior Secondary</small>
+            <strong>6 Specialized Streams (Class XI)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. ANIMATED METRICS STRIP -->
+<section class="metrics-strip">
+  <div class="container">
+    <div class="metrics-grid reveal">
+      <div>
+        <div class="metric-val" data-count="1850" data-suffix="+">1,850+</div>
+        <div class="metric-lbl">Scholars Across Classes I&ndash;XII</div>
+      </div>
+      <div>
+        <div class="metric-val" data-count="99.4" data-suffix="%">99.4%</div>
+        <div class="metric-lbl">Board Distinction &amp; Pass Record</div>
+      </div>
+      <div>
+        <div class="metric-val" data-count="14" data-suffix=":1">14:1</div>
+        <div class="metric-lbl">Mentored Student-Faculty Ratio</div>
+      </div>
+      <div>
+        <div class="metric-val" data-count="100" data-suffix="%">100%</div>
+        <div class="metric-lbl">Paperless UPI &amp; WhatsApp Receipts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2B. SCROLLING CAMPUS, PRINCIPAL, ACHIEVEMENTS & STUDENT SPOTLIGHT -->
+<section class="marquee-wrap" aria-label="Campus moments">
+  <div class="marquee-track">
+    {% set slides = [
+      ('img/campus-hero.jpg', 'Our Sunlit Campus', 'Architectural glass pavilion & green courtyards built for calm focus'),
+      ('img/awards.jpg', 'Achievements & Rewards', 'Honouring national olympiad medallists and academic toppers'),
+      ('uploads/b913186bb3839844.jpeg', 'Zonal Top 5 Scholars', 'Proud students recognized for outstanding zonal performance'),
+      ('img/principal.jpg', 'Principal’s Leadership', 'Guided by academic rigour, warmth, and personal mentorship'),
+      ('img/students-atrium.jpg', 'Students in Action', 'Collaborative science prototyping and inquiry-led discovery'),
+      ('img/stem-lab.jpg', 'Innovation & Robotics', 'Hands-on AI, coding, and pure science laboratories')
+    ] %}
+    {% for _ in range(2) %}
+      {% for path, title, desc in slides %}
+        <div class="marquee-card">
+          <img src="{{ url_for('static', filename=path) }}" alt="{{ title }}">
+          <div class="marquee-cap">
+            <strong>{{ title }}</strong>
+            <span>{{ desc }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. APPLE-STYLE BENTO GRID -->
+<section class="sec-pad">
+  <div class="container">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">Campus &amp; Platform</div>
+      <h2>Designed for students. Trusted by parents. Loved by principals.</h2>
+      <p class="mut" style="font-size:1.08rem">Every academic milestone, laboratory, fee payment, and teacher remark lives inside one seamless experience.</p>
+    </div>
+
+    <div class="bento-grid">
+      <!-- Card 1: STEM Lab Media -->
+      <div class="bento-card bento-media span-7 reveal">
+        <img src="{{ url_for('static', filename='img/stem-lab.jpg') }}" alt="STEM and Robotics Lab">
+        <div class="bento-media-scrim">
+          <span class="badge blue" style="background:rgba(0,113,227,.85);color:#fff;margin-bottom:.7rem">Innovation &amp; STEM</span>
+          <h3>Robotics, AI &amp; Pure Science Studios</h3>
+          <p style="margin:0;opacity:.88;max-width:46ch">Hands-on coding, physics experimentation, and Olympiad mentorship starting from middle school.</p>
+        </div>
+      </div>
+
+      <!-- Card 2: Instant UPI & Receipt -->
+      <div class="bento-card span-5 reveal">
+        <div>
+          <span class="badge green">Instant Fee Clarity</span>
+          <h3 style="margin-top:.75rem">Pay by UPI. Get an official receipt on WhatsApp.</h3>
+          <p class="mut" style="font-size:.93rem">Monthly reminders arrive automatically on the 10th. Scan the school QR, submit your transaction reference, and receive a stamped digital PDF receipt.</p>
+        </div>
+        <div class="receipt-mock">
+          <div class="receipt-row"><span class="mut">Receipt No.</span><strong class="mono">RCP202600048</strong></div>
+          <div class="receipt-row"><span class="mut">Tuition &amp; Lab Fee</span><strong>&#8377;4,500</strong></div>
+          <div class="receipt-row"><span class="mut">Status</span><span class="badge green">Verified &middot; Sent on WhatsApp</span></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Interactive Senior Secondary Streams -->
+      <div class="bento-card span-6 reveal">
+        <div>
+          <span class="badge blue">Senior Secondary (Class XI&ndash;XII)</span>
+          <h3 style="margin-top:.75rem">Six specialized academic pathways.</h3>
+          <p class="mut" style="font-size:.93rem">Tap a stream to preview the curriculum focus before applying.</p>
+          <div class="stream-pills">
+            <button type="button" class="stream-pill active" data-stream="PCM + CS">PCM + CS</button>
+            <button type="button" class="stream-pill" data-stream="PCM + PE">PCM + PE</button>
+            <button type="button" class="stream-pill" data-stream="PCB">PCB</button>
+            <button type="button" class="stream-pill" data-stream="Commerce + Maths">Commerce + Maths</button>
+            <button type="button" class="stream-pill" data-stream="Commerce">Commerce</button>
+            <button type="button" class="stream-pill" data-stream="Humanities">Humanities</button>
+          </div>
+          <p id="stream-detail" style="margin-top:1.1rem;padding:1rem;background:var(--bg-soft);border-radius:var(--r-sm);font-size:.92rem;color:var(--ink-2)">
+            Physics, Chemistry, Mathematics &amp; Python/AI Computer Science &mdash; engineered for IIT-JEE, BITSAT &amp; tech careers.
+          </p>
+        </div>
+        <div style="margin-top:.5rem">
+          <a class="btn sm soft" href="/apply/student">Apply for Class XI &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Card 4: Attendance Ring -->
+      <div class="bento-card span-6 reveal">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap">
+          <div style="flex:1;min-width:210px">
+            <span class="badge amber">Live Attendance</span>
+            <h3 style="margin-top:.75rem">Every school day, tracked with precision.</h3>
+            <p class="mut" style="font-size:.93rem">Class teachers mark attendance in one tap. Parents view interactive monthly calendars, medical leaves, and holidays anytime.</p>
+            <a class="btn sm soft" href="/login">Check Student Attendance &rarr;</a>
+          </div>
+          <div class="ring-wrap" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#e8e8ed" stroke-width="11"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#16a34a" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="16"/>
+            </svg>
+            <div class="ring-val">95%<span style="display:block;font-size:.68rem;font-weight:600;color:var(--mut)">Present</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: Library Commons -->
+      <div class="bento-card bento-media span-12 reveal" style="min-height:310px">
+        <img src="{{ url_for('static', filename='img/library-commons.jpg') }}" alt="Modern School Library Commons">
+        <div class="bento-media-scrim">
+          <span class="badge" style="background:rgba(255,255,255,.22);color:#fff;margin-bottom:.6rem">Learning Commons &amp; Mentorship</span>
+          <h3>Quiet focus meets collaborative discovery.</h3>
+          <p style="margin:0;opacity:.88;max-width:58ch">Over 18,000 curated volumes, digital research stations, and dedicated class teacher mentorship for every section from A to F.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. DARK KEYNOTE SECTION: ONE CONNECTED SCHOOL OS -->
+<section class="dark-section">
+  <div class="container">
+    <div class="sec-head center reveal">
+      <div class="sec-kicker" style="color:#60a5fa">The Digital Campus</div>
+      <h2>One connected portal for every role.</h2>
+      <p class="mut" style="font-size:1.06rem">Switch tabs below to preview what parents, students, and teachers experience inside {{ school }}.</p>
+      <div class="seg-control" data-tabs="os-tabs" style="margin-top:1.4rem">
+        <button type="button" class="seg-btn active" data-tab="parent">Parents &amp; Students</button>
+        <button type="button" class="seg-btn" data-tab="teacher">Class Teachers</button>
+      </div>
+    </div>
+
+    <div class="os-window reveal" id="os-tabs">
+      <div class="os-bar">
+        <div class="traffic-dots"><span></span><span></span><span></span></div>
+        <span class="mono" style="font-size:.78rem;color:#a1a1a6">{{ school }} &middot; Live Portal</span>
+        <span class="badge" style="background:rgba(40,205,65,.18);color:#4ade80">Active</span>
+      </div>
+
+      <!-- Parent Pane -->
+      <div class="os-body os-panel active" data-pane="parent">
+        <div>
+          <span class="badge" style="background:rgba(0,113,227,.22);color:#60a5fa">Student &amp; Parent View</span>
+          <h3 style="margin-top:.85rem;font-size:1.65rem">Fees, receipts, remarks &amp; results in one place.</h3>
+          <p class="mut">No lost paper slips or confusion. Parents see exact dues, pay via any UPI app, download official stamped receipts, and track attendance percentage live.</p>
+          <a class="btn" href="/login" style="margin-top:.6rem">Sign in as Student &rarr;</a>
+        </div>
+        <div class="os-card-grid">
+          <div class="os-mini"><small>Pending Dues</small><strong>&#8377;0.00 <span style="font-size:.78rem;color:#4ade80">Cleared</span></strong></div>
+          <div class="os-mini"><small>Term Attendance</small><strong>96.4%</strong></div>
+          <div class="os-mini"><small>Latest Receipt</small><strong class="mono" style="font-size:1rem">RCP202600004</strong></div>
+          <div class="os-mini"><small>Teacher Remark</small><strong style="font-size:.95rem">"Consistent top work"</strong></div>
+        </div>
+      </div>
+
+      <!-- Teacher Pane -->
+      <div class="os-body os-panel" data-pane="teacher">
+        <div>
+          <span class="badge" style="background:rgba(94,92,230,.25);color:#a5b4fc">Teacher Desk</span>
+          <h3 style="margin-top:.85rem;font-size:1.65rem">One-tap attendance, class roster &amp; salary records.</h3>
+          <p class="mut">Class teachers manage their assigned section effortlessly: mark daily attendance, send constructive remarks visible to students, and view school holidays &amp; payslips.</p>
+          <a class="btn" href="/apply/teacher" style="margin-top:.6rem">Apply as Faculty &rarr;</a>
+        </div>
+        <div class="os-card-grid">
+          <div class="os-mini"><small>Assigned Class</small><strong>Class 11 &middot; Sec A</strong></div>
+          <div class="os-mini"><small>Daily Roll Call</small><strong>Batch Update</strong></div>
+          <div class="os-mini"><small>Student Remarks</small><strong>Instant Sync</strong></div>
+          <div class="os-mini"><small>Salary Ledger</small><strong>Always On Record</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. INTERACTIVE ACADEMIC STAGES -->
+<section class="sec-pad">
+  <div class="container">
+    <div class="sec-head center reveal">
+      <div class="sec-kicker">Academic Progression</div>
+      <h2>Every stage thoughtfully crafted.</h2>
+      <div class="seg-control light" data-tabs="stage-tabs" style="margin-top:1.1rem">
+        <button type="button" class="seg-btn active" data-tab="found">Foundational (I&ndash;V)</button>
+        <button type="button" class="seg-btn" data-tab="prep">Preparatory (VI&ndash;VIII)</button>
+        <button type="button" class="seg-btn" data-tab="sec">Secondary (IX&ndash;X)</button>
+        <button type="button" class="seg-btn" data-tab="sr">Senior (XI&ndash;XII)</button>
+      </div>
+    </div>
+
+    <div id="stage-tabs" class="reveal">
+      <div class="stage-card stage-panel active" data-pane="found">
+        <div>
+          <span class="badge green">Classes I to V</span>
+          <h3 style="margin-top:.7rem;font-size:1.6rem">Joyful curiosity, literacy &amp; foundational numeracy.</h3>
+          <p class="mut">Warm classroom mentorship builds strong reading habits, mental math fluency, and expressive arts without rote pressure.</p>
+          <ul class="check-list">
+            <li><span class="check-icon">&#10003;</span>Activity-based language, math &amp; environmental discovery</li>
+            <li><span class="check-icon">&#10003;</span>Dedicated visual arts, music &amp; outdoor sports periods</li>
+            <li><span class="check-icon">&#10003;</span>Continuous parent feedback via Class Teacher Remarks</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:var(--r-lg);padding:1.6rem;border:1px solid var(--line)">
+          <small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Admissions Quick Path</small>
+          <h4 style="margin:.4rem 0 .6rem;font-size:1.25rem">Apply for Classes I&ndash;V</h4>
+          <p class="mut" style="font-size:.9rem">Online form takes under 2 minutes. Parent receives instant admission reference ID on WhatsApp.</p>
+          <a class="btn" href="/apply/student">Start Application &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stage-card stage-panel" data-pane="prep">
+        <div>
+          <span class="badge blue">Classes VI to VIII</span>
+          <h3 style="margin-top:.7rem;font-size:1.6rem">Critical thinking, coding &amp; laboratory discovery.</h3>
+          <p class="mut">Scholars transition into structured scientific inquiry, robotics fundamentals, and competitive olympiad foundations.</p>
+          <ul class="check-list">
+            <li><span class="check-icon">&#10003;</span>Dedicated Physics, Chemistry, Biology &amp; CS lab hours</li>
+            <li><span class="check-icon">&#10003;</span>Debate clubs, robotics sprints &amp; zonal athletics</li>
+            <li><span class="check-icon">&#10003;</span>Transparent attendance &amp; term assessment tracking</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:var(--r-lg);padding:1.6rem;border:1px solid var(--line)">
+          <small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Admissions Quick Path</small>
+          <h4 style="margin:.4rem 0 .6rem;font-size:1.25rem">Apply for Classes VI&ndash;VIII</h4>
+          <p class="mut" style="font-size:.9rem">Explore middle-school seats across Sections A&ndash;F with digital onboarding.</p>
+          <a class="btn" href="/apply/student">Start Application &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stage-card stage-panel" data-pane="sec">
+        <div>
+          <span class="badge amber">Classes IX to X</span>
+          <h3 style="margin-top:.7rem;font-size:1.6rem">Board mastery &amp; analytical confidence.</h3>
+          <p class="mut">Structured board preparation paired with concept mastery workshops, mock evaluations, and personalized faculty guidance.</p>
+          <ul class="check-list">
+            <li><span class="check-icon">&#10003;</span>Weekly diagnostic checkpoints &amp; targeted remediation</li>
+            <li><span class="check-icon">&#10003;</span>Full-stack science &amp; IT practical proficiency</li>
+            <li><span class="check-icon">&#10003;</span>Direct result publishing in student &amp; parent portals</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:var(--r-lg);padding:1.6rem;border:1px solid var(--line)">
+          <small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Admissions Quick Path</small>
+          <h4 style="margin:.4rem 0 .6rem;font-size:1.25rem">Apply for Classes IX&ndash;X</h4>
+          <p class="mut" style="font-size:.9rem">Seamless transfer &amp; instant digital Student ID issuance upon approval.</p>
+          <a class="btn" href="/apply/student">Start Application &rarr;</a>
+        </div>
+      </div>
+
+      <div class="stage-card stage-panel" data-pane="sr">
+        <div>
+          <span class="badge blue">Classes XI to XII</span>
+          <h3 style="margin-top:.7rem;font-size:1.6rem">University &amp; career specialization across 6 streams.</h3>
+          <p class="mut">Choose from PCM with CS, PCM with PE, PCB, Commerce with Maths, Commerce, or Humanities with dedicated section cohorts.</p>
+          <ul class="check-list">
+            <li><span class="check-icon">&#10003;</span>Stream-aligned section allocation (Sections A&ndash;F)</li>
+            <li><span class="check-icon">&#10003;</span>Integrated competitive &amp; board exam readiness</li>
+            <li><span class="check-icon">&#10003;</span>University portfolio &amp; career counseling</li>
+          </ul>
+        </div>
+        <div style="background:var(--bg-soft);border-radius:var(--r-lg);padding:1.6rem;border:1px solid var(--line)">
+          <small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Admissions Quick Path</small>
+          <h4 style="margin:.4rem 0 .6rem;font-size:1.25rem">Select Your Stream &amp; Apply</h4>
+          <p class="mut" style="font-size:.9rem">Pick your Class 11 stream directly inside the online admission form.</p>
+          <a class="btn" href="/apply/student">Choose Stream &amp; Apply &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. LIVE NOTICE BOARD & CAMPUS NEWSROOM -->
+<section class="sec-pad" id="notices" style="background:var(--bg-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="container">
+    <div class="panel-header reveal">
+      <div>
+        <div class="sec-kicker">Campus Newsroom</div>
+        <h2 style="margin:0">Latest Notices &amp; Highlights</h2>
+      </div>
+      <a class="btn soft" href="/results">View Results &amp; Honours &rarr;</a>
+    </div>
+
+    <div class="news-grid reveal">
+      {% for n in notices %}
+        <article class="news-card">
+          {% if n.img %}
+            <img class="news-img" src="/static/uploads/{{ n.img }}" alt="{{ n.title }}" data-zoom>
+          {% endif %}
+          <div class="news-body">
+            <span class="badge blue" style="align-self:flex-start;margin-bottom:.65rem">Official Notice</span>
+            <h3 style="margin-bottom:.45rem">{{ n.title }}</h3>
+            <p class="mut" style="margin:0;font-size:.94rem">{{ n.body }}</p>
+            <div class="news-meta">Published {{ n.ts }}</div>
+          </div>
+        </article>
+      {% else %}
+        <div class="panel" style="grid-column:1/-1;text-align:center">
+          <p class="mut" style="margin:0">No public notices have been posted yet. Check back soon for campus announcements.</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. VOICES & FAQ -->
+<section class="sec-pad" id="faq">
+  <div class="container">
+    <div class="sec-head center reveal">
+      <div class="sec-kicker">Questions Answered</div>
+      <h2>Everything parents &amp; educators ask.</h2>
+    </div>
+
+    <div class="faq-list reveal">
+      <div class="faq-item open">
+        <button type="button" class="faq-q"><span>How does online admission work?</span><span class="faq-plus">+</span></button>
+        <div class="faq-a">Fill out the 2-minute Student Admission form. You immediately receive an admission reference number on WhatsApp. Once the School Office approves it, your child's Student ID and portal login are sent straight to your WhatsApp.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>How do parents pay fees and get receipts?</span><span class="faq-plus">+</span></button>
+        <div class="faq-a">Log in to the Parent &amp; Student Portal, open Fees &amp; Dues, and scan the dynamic school UPI QR code (or tap Open UPI App). Once confirmed by the office, a stamped official receipt is saved in your account and sent on WhatsApp.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Which streams are offered in Class XI &amp; XII?</span><span class="faq-plus">+</span></button>
+        <div class="faq-a">We offer six specialized streams: PCM with Computer Science, PCM with Physical Education, PCB (Medical), Commerce with Mathematics, Commerce without Mathematics, and Humanities.</div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q"><span>Can teachers apply online as well?</span><span class="faq-plus">+</span></button>
+        <div class="faq-a">Yes. Visit Admissions &rarr; Apply as a Teacher to submit your qualifications and preferred classes. Approved educators receive dedicated Teacher Desk credentials automatically.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. FINAL CTA BANNER -->
+<section class="sec-pad" style="padding-top:1rem">
+  <div class="container">
+    <div class="reveal" style="background:linear-gradient(135deg,#0f172a 0%,#1d1d1f 55%,#004999 100%);color:#fff;border-radius:var(--r-xl);padding:clamp(2.2rem,5vw,4rem);display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;box-shadow:var(--sh-lg)">
+      <div>
+        <span class="badge" style="background:rgba(255,255,255,.15);color:#fff;margin-bottom:.8rem">Ready for 2026&ndash;27</span>
+        <h2 style="color:#fff;margin-bottom:.4rem">Experience a smarter, calmer school year.</h2>
+        <p style="margin:0;color:rgba(255,255,255,.78);max-width:52ch">Submit an admission inquiry in minutes or sign in to explore the live Student, Teacher, and Office portals.</p>
+      </div>
+      <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+        <a class="btn lg" href="/apply">Apply Now &rarr;</a>
+        <a class="btn lg alt" href="/login">Portal Login</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

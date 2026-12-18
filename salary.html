@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Payroll Ledger</div>
+    <h2 style="margin:0">Salary Records</h2>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Amount</th><th>Recorded</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="mono"><strong>{{ r.month }}</strong></td>
+            <td class="num"><strong style="color:var(--green)">&#8377;{{ r.amount }}</strong></td>
+            <td class="mut mono">{{ r.ts }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" class="mut">No salary records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

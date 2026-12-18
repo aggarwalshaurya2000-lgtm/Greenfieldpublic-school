@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Attendance Analytics</div>
+    <h2 style="margin:0">Attendance</h2>
+  </div>
+</div>
+
+<div class="grid" style="align-items:start">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <a class="btn sm soft" href="/me/attendance?m={{ prev }}" onclick="location.replace(this.href);return false">&larr;</a>
+      <h3 style="margin:0">{{ name }} {{ y }}</h3>
+      <a class="btn sm soft" href="/me/attendance?m={{ nxt }}" onclick="location.replace(this.href);return false">&rarr;</a>
+    </div>
+
+    <table>
+      <thead>
+        <tr>{% for d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<th style="text-align:center">{{ d }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for w in weeks %}
+          <tr>
+            {% for d in w %}
+              <td style="text-align:center;border:0;padding:.4rem">
+                {% if d %}
+                  {% set key = '%d-%02d-%02d'|format(y, mo, d) %}
+                  {% set s = 'H' if key in hol else (rec.get(key) or ('H' if loop.index0 == 0 else '')) %}
+                  <span style="display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;font-weight:600;font-size:.86rem;border:2px solid {{ colors.get(s, '#e5e7eb') }};background:{{ colors.get(s, '#fff') }};color:{{ '#fff' if s in ('P','A') else '#1d1d1f' }}">{{ d }}</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.1rem">
+      <span class="badge green">Present</span>
+      <span class="badge red">Absent</span>
+      <span class="badge amber">Medical Leave</span>
+      <span class="badge">Holiday</span>
+    </div>
+
+    {% if grouped_hol %}
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);display:grid;gap:.45rem">
+        <span class="kpi-label">Holidays this month</span>
+        {% for g in grouped_hol %}
+          <div style="font-size:.88rem"><strong class="mono" style="color:var(--blue)">{{ g.short }}</strong> &mdash; {{ g.note }} <small class="mut">({{ g.range }})</small></div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="panel" style="display:flex;flex-direction:column;align-items:center;text-align:center">
+    <span class="kpi-label" style="margin-bottom:1rem">Monthly Attendance (Excl. Holidays)</span>
+    {% set dashoffset = 314 - (314 * st.pct / 100) %}
+    <div class="ring-wrap" style="width:160px;height:160px">
+      <svg viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#e8e8ed" stroke-width="11"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="{{ '#16a34a' if st.pct >= 75 else '#d97706' }}" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="{{ dashoffset }}"/>
+      </svg>
+      <div class="ring-val" style="font-size:1.75rem">{{ st.pct }}%<span style="display:block;font-size:.7rem;font-weight:600;color:var(--mut)">Present</span></div>
+    </div>
+
+    <div class="kpi-grid" style="width:100%;margin-top:1.4rem;margin-bottom:0;grid-template-columns:repeat(2,1fr)">
+      <div class="kpi-card"><div class="kpi-label">Working Days</div><div class="big">{{ st.work }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Days Present</div><div class="big" style="color:var(--green)">{{ st.p }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Days Absent</div><div class="big" style="color:var(--red)">{{ st.a }}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Medical Leave</div><div class="big" style="color:var(--amber)">{{ st.m }}</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Faculty Directory</div>
+    <h2 style="margin:0">Teachers &amp; Credentials</h2>
+    <p class="mut" style="margin:.35rem 0 0">View teacher IDs, passwords, assigned classes, or click Edit to update info and passwords.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>ID</th><th>Password</th><th>Class Teacher Of</th><th>WhatsApp</th><th></th></tr></thead>
+      <tbody>
+        {% for t in rows %}
+          <tr>
+            <td><strong>{{ t.name }}</strong></td>
+            <td class="mono">{{ t.uid }}</td>
+            <td class="mono">
+              {% if t.pw_plain %}
+                <span class="badge blue">{{ t.pw_plain }}</span>
+              {% else %}
+                <span class="mut">Legacy hash &mdash; click Edit to set</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if t.cls and t.cls|length < 3 %}
+                <span class="badge blue">Class {{ t.cls }}{% if t.sec %} &middot; Sec {{ t.sec }}{% endif %}</span>
+              {% else %}
+                <span class="mut">Not assigned</span>
+              {% endif %}
+            </td>
+            <td class="mono">{{ t.phone or '—' }}</td>
+            <td style="text-align:right">
+              <button type="button" class="btn sm soft" onclick="document.getElementById('t-{{ t.uid }}').showModal()">Edit</button>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="mut">No teachers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for t in rows %}
+  <dialog id="t-{{ t.uid }}">
+    <div class="sec-kicker">Edit Faculty Member</div>
+    <h3 style="margin-bottom:.75rem">{{ t.name }} <span class="mono mut" style="font-size:.9rem">({{ t.uid }})</span></h3>
+
+    <form method="post" action="/teacher/{{ t.uid }}/edit">
+      <input type="hidden" name="t" value="{{ session.t }}">
+      <label>Full Name</label>
+      <input name="name" value="{{ t.name }}" required>
+
+      <label>WhatsApp Number</label>
+      <input name="phone" value="{{ t.phone or '' }}" required>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:.75rem">
+        <div>
+          <label>Class</label>
+          <select name="cls">
+            <option value="">Not assigned</option>
+            {% for c in range(1,13) %}<option value="{{ c }}" {{ 'selected' if t.cls == c|string }}>Class {{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Section</label>
+          <select name="sec">
+            <option value="">Not assigned</option>
+            {% for y in 'ABCDEF' %}<option {{ 'selected' if y == t.sec }}>{{ y }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <label>Password (leave blank to keep current{{ ': ' + t.pw_plain if t.pw_plain else '' }})</label>
+      <input name="pw" placeholder="{{ t.pw_plain or 'Enter new password' }}">
+
+      <div style="display:flex;gap:.5rem;margin-top:1.1rem;flex-wrap:wrap">
+        <button class="btn">Save Changes</button>
+        <button type="button" class="btn soft" onclick="this.closest('dialog').close()">Cancel</button>
+      </div>
+    </form>
+
+    <form method="post" action="/teacher/{{ t.uid }}/remove" onsubmit="return confirm('Remove this teacher account?')" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)">
+      <input type="hidden" name="t" value="{{ session.t }}">
+      <button class="btn sm danger">Remove Teacher</button>
+    </form>
+  </dialog>
+{% endfor %}
+{% endblock %}

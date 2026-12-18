@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Academic Calendar</div>
+    <h2 style="margin:0">Holiday Calendar</h2>
+  </div>
+</div>
+
+<div class="grid" style="align-items:start">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <a class="btn sm soft" href="/calendar?m={{ prev }}" onclick="location.replace(this.href);return false">&larr;</a>
+      <h3 style="margin:0">{{ name }} {{ y }}</h3>
+      <a class="btn sm soft" href="/calendar?m={{ nxt }}" onclick="location.replace(this.href);return false">&rarr;</a>
+    </div>
+
+    <form method="post" action="/holidays">
+      <input type="hidden" name="t" value="{{ session.t }}">
+      <table class="cal">
+        <thead><tr>{% for d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] %}<th style="text-align:center">{{ d }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for w in weeks %}
+            <tr>
+              {% for d in w %}
+                <td style="text-align:center;border:0;padding:.4rem">
+                  {% if d %}
+                    {% set key = '%d-%02d-%02d'|format(y, mo, d) %}
+                    {% set h = key in hol or loop.index0 == 0 %}
+                    <label style="cursor:pointer;margin:0;display:inline-block">
+                      {% if session.role == 'staff' %}<input type="checkbox" name="d" value="{{ key }}" hidden>{% endif %}
+                      <span style="display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;font-weight:600;font-size:.86rem;border:2px solid {{ '#94a3b8' if h else '#e5e7eb' }};background:{{ '#cbd5e1' if h else '#fff' }}">{{ d }}</span>
+                    </label>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if session.role == 'staff' %}
+        <p class="mut" style="font-size:.88rem;margin-top:1rem">Click dates on the calendar OR pick a First &ndash; Last date range below:</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:.65rem">
+          <div><label>From Date (optional)</label><input type="date" name="start_day"></div>
+          <div><label>To Date (optional)</label><input type="date" name="end_day"></div>
+        </div>
+        <label>Holiday Category / Reason</label>
+        <input name="note" placeholder="e.g. Diwali break or Fourth Saturday">
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn" name="action" value="add">Mark as Holiday</button>
+          <button class="btn soft" name="action" value="remove">Remove Holiday</button>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-bottom:.6rem">{{ name }} {{ y }} &middot; Holiday Schedule</h3>
+    <span class="badge" style="margin-bottom:1rem">Sundays &amp; listed dates are excluded from working days</span>
+    <div style="display:grid;gap:.65rem">
+      {% for g in grouped_hol %}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.75rem 1rem;background:var(--bg-soft);border-radius:var(--r-sm);border:1px solid var(--line)">
+          <strong class="mono" style="color:var(--blue)">{{ g.short }}</strong>
+          <span style="flex:1;font-weight:600">{{ g.note }}</span>
+          <small class="mut mono">{{ g.range }}</small>
+        </div>
+      {% else %}
+        <p class="mut" style="margin:0">No special holidays marked in {{ name }} {{ y }} yet. All Sundays are holidays automatically.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<style>.cal input:checked + span { outline: 3px solid var(--blue); outline-offset: 2px; }</style>
+{% endblock %}

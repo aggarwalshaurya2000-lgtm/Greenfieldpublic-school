@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker"><a href="/students">All Classes</a> &middot; Sections</div>
+    <h2 style="margin:0">Class {{ n }}</h2>
+  </div>
+</div>
+
+<div class="tile-grid">
+  {% for x, i in secs.items() %}
+    <a class="tile" href="/students/{{ n }}/{{ x }}">
+      <div>
+        <span class="badge blue">Section {{ x }}</span>
+        <h3 style="margin-top:.7rem">
+          Section {{ x }}
+          {% if n == 11 %}<div style="font-size:.86rem;font-weight:500;color:var(--mut);margin-top:.2rem">{{ streams[x] }}</div>{% endif %}
+        </h3>
+        {% if i.teacher %}
+          <span style="display:block;margin-top:.4rem">Class Teacher: <strong style="color:var(--ink)">{{ i.teacher }}</strong></span>
+        {% else %}
+          <span style="display:block;margin-top:.4rem">No class teacher assigned</span>
+        {% endif %}
+        <span style="display:block;margin-top:.25rem">{{ i.count }} student{{ '' if i.count == 1 else 's' }}</span>
+      </div>
+      <span class="tile-arrow">View Roster &rarr;</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

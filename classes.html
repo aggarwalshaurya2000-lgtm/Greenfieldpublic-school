@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Academic Directory</div>
+    <h2 style="margin:0">Students by Class</h2>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:1rem">
+  {% for n, c in counts.items() %}
+    <a class="tile" href="/students/{{ n }}" style="text-align:center;align-items:center">
+      <div>
+        <div class="big" style="color:var(--blue);margin-top:0">{{ n }}</div>
+        <h3 style="margin-top:.35rem">Class {{ n }}</h3>
+        <span>{{ c }} student{{ '' if c == 1 else 's' }}</span>
+      </div>
+      <span class="tile-arrow" style="align-self:center">Open &rarr;</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

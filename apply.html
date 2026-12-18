@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel" style="max-width:640px;margin:auto">
+  <div class="sec-kicker">Student Admission</div>
+  <h2 style="margin-bottom:.35rem">Admission Form</h2>
+  <p class="mut" style="margin-top:0">Complete the details below. A confirmation reference number will be sent on WhatsApp.</p>
+
+  <form method="post">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Student's full name</label>
+    <input name="student" required placeholder="e.g. Aarav Sharma">
+
+    <label>Class applying for</label>
+    <select name="cls" id="cls" onchange="var b=document.getElementById('stream-box'),on=this.value=='11';b.hidden=!on;document.getElementById('stream').required=on">
+      {% for c in range(1,13) %}
+        <option value="{{ c }}">Class {{ c }}</option>
+      {% endfor %}
+    </select>
+
+    <div id="stream-box" hidden>
+      <label>Stream for Class 11</label>
+      <select name="stream" id="stream">
+        <option value="">Choose a stream</option>
+        {% for st in STREAMS %}
+          <option>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <label>Parent or guardian name</label>
+    <input name="parent" required placeholder="e.g. Rajesh Sharma">
+
+    <label>Parent's WhatsApp number</label>
+    <input name="phone" required inputmode="tel" placeholder="10-digit mobile number">
+
+    <label style="display:flex;gap:.65rem;align-items:flex-start;margin-top:1.15rem;font-weight:400;color:var(--ink-2)">
+      <input type="checkbox" name="consent" style="margin-top:.25rem">
+      <span>I am the parent or guardian. I agree that {{ school }} stores this information and contacts me on WhatsApp about admission and fees.</span>
+    </label>
+
+    <div style="margin-top:1.4rem">
+      <button class="btn lg" style="width:100%">Submit Application &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

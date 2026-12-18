@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Administration</div>
+    <h2 style="margin:0">School Office Command Center</h2>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Pending Admissions</div>
+    <div class="big">{{ pend|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Teacher Applications</div>
+    <div class="big">{{ tapps|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Active Students</div>
+    <div class="big">{{ kids|length }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total Fees Due</div>
+    <div class="big" style="color:var(--blue)">&#8377;{{ kids|sum(attribute='due') }}</div>
+  </div>
+</div>
+
+<div class="panel" style="display:flex;gap:.65rem;flex-wrap:wrap;align-items:center">
+  <button class="btn" onclick="m('pay')">+ Record Payment</button>
+  <button class="btn soft" onclick="m('fee')">+ Add Fee</button>
+  <button class="btn soft" onclick="m('teacher')">Manage Teachers</button>
+  <a class="btn soft" href="/teachers">Faculty &amp; Passwords</a>
+  <button class="btn soft" onclick="m('salary')">Record Salary</button>
+  <a class="btn soft" href="/calendar">Holiday Calendar</a>
+  <button class="btn dark" onclick="m('post')">Publish Notice / Result</button>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 style="margin:0">Pending Admissions</h3>
+    <button type="button" class="btn sm soft" onclick="var t=document.getElementById('pend');t.hidden=!t.hidden;this.textContent=t.hidden?'Show entries':'Hide entries'">Hide entries</button>
+  </div>
+  <div class="table-wrap" id="pend">
+    <table>
+      <thead><tr><th>Ref</th><th>Student</th><th>Class / Stream</th><th>Parent &amp; Phone</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in pend %}
+          <tr>
+            <td class="mono">ADM{{ '%05d'|format(a.id) }}</td>
+            <td><strong>{{ a.student }}</strong></td>
+            <td>Class {{ a.cls }}{% if a.stream %} <span class="badge blue">{{ a.stream }}</span>{% endif %}</td>
+            <td>{{ a.parent }} &middot; <span class="mono mut">{{ a.phone }}</span></td>
+            <td>
+              <div style="display:flex;gap:.45rem">
+                <form method="post" action="/admit/{{ a.id }}"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm green">Admit</button></form>
+                <form method="post" action="/reject/{{ a.id }}" onsubmit="return confirm('Reject this admission? A WhatsApp message will be sent to the parent.')"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm danger">Reject</button></form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="mut">No pending admission applications.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Teacher Applications</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Ref</th><th>Applicant</th><th>Qualifications</th><th>Classes</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for p in tapps %}
+          <tr>
+            <td class="mono">TA{{ '%04d'|format(p.id) }}</td>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.qual }}</td>
+            <td>Classes {{ p.classes or 'Any' }}</td>
+            <td>
+              <div style="display:flex;gap:.45rem">
+                <form method="post" action="/tapp/{{ p.id }}/approve"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm green">Approve</button></form>
+                <form method="post" action="/tapp/{{ p.id }}/reject" onsubmit="return confirm('Reject this teacher application?')"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm danger">Reject</button></form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="mut">No pending teacher applications.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Payments Waiting for Confirmation</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student</th><th>Amount</th><th>UTR / Reference</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in claims %}
+          <tr>
+            <td><strong>{{ c.name }}</strong><br><small class="mono mut">{{ c.uid }}</small></td>
+            <td class="num"><strong>&#8377;{{ c.amount }}</strong></td>
+            <td class="mono">{{ c.txn }}</td>
+            <td>
+              <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+                <form method="post" action="/claim/{{ c.id }}/confirm"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm green">Confirm &amp; Send Receipt</button></form>
+                <form method="post" action="/claim/{{ c.id }}/reject" onsubmit="return confirm('Reject this payment claim?')"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm danger">Reject</button></form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="mut">No UPI claims waiting for verification.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h3 style="margin:0">Students &amp; Dues</h3>
+    </div>
+    <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <div class="ac-wrap">
+        <input id="staff-stu-q" type="search" placeholder="Search name or 6-digit ID..." style="width:260px;padding:.45rem .8rem" autocomplete="off"
+               oninput="filterDues(this.value); suggestFilter(this.value)">
+      </div>
+      <button type="button" class="btn sm soft" onclick="var t=document.getElementById('dues');t.hidden=!t.hidden;this.textContent=t.hidden?'Show list':'Hide list'">Hide list</button>
+    </div>
+  </div>
+  <div id="staff-stu-sug" class="ac-list" style="margin-bottom:.75rem"></div>
+  <div class="table-wrap" id="dues">
+    <table>
+      <thead><tr><th>School ID</th><th>Name</th><th>Class</th><th>Due</th><th></th></tr></thead>
+      <tbody>
+        {% for k in kids %}
+          <tr>
+            <td class="mono"><strong>{{ k.uid }}</strong></td>
+            <td><strong>{{ k.name }}</strong></td>
+            <td>Class {{ k.cls }} &middot; {{ k.sec or 'A' }}</td>
+            <td class="num">
+              {% if k.due > 0 %}
+                <span class="badge amber">&#8377;{{ k.due }}</span>
+              {% else %}
+                <span class="badge green">&#8377;0</span>
+              {% endif %}
+            </td>
+            <td style="text-align:right"><a class="btn sm soft" href="/students/{{ cnum(k.cls) }}/{{ k.sec or 'A' }}?open={{ k.uid }}">Manage &rarr;</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>School Store Orders</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Order</th><th>Buyer &amp; Phone</th><th>Fulfillment</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td class="mono">ORD{{ '%05d'|format(o.id) }}<br><small class="mut">{{ o.ts }}</small></td>
+            <td><strong>{{ o.buyer }}</strong>{% if o.student_uid %}<br><small class="mono mut">ID: {{ o.student_uid }}</small>{% endif %}<br><small class="mono mut">{{ o.phone }}</small></td>
+            <td><span class="badge {{ 'blue' if 'Home' in o.method else 'green' }}">{{ o.method }}</span>{% if o.address %}<br><small class="mut">{{ o.address }}</small>{% endif %}</td>
+            <td style="white-space:pre-line;font-size:.84rem">{{ o.items }}</td>
+            <td class="num"><strong>&#8377;{{ o.total }}</strong></td>
+            <td>
+              <span class="badge">{{ o.status }}</span>
+              {% if o.status != 'delivered' %}
+                <form method="post" action="/order/{{ o.id }}/done" style="margin-top:.35rem"><input type="hidden" name="t" value="{{ session.t }}"><button class="btn sm soft">Mark Delivered</button></form>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="mut">No store orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 style="margin:0">Activity Audit Log</h3>
+    <div class="seg-control light">
+      <button type="button" class="seg-btn active" onclick="tab('fees', this)">Fees</button>
+      <button type="button" class="seg-btn" onclick="tab('admission', this)">Admission</button>
+      <button type="button" class="seg-btn" onclick="tab('post', this)">Posts</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    {% for c in ['fees','admission','post'] %}
+      <table class="lg" id="lg-{{ c }}" {% if c != 'fees' %}hidden{% endif %}>
+        <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for a in logs[c] %}
+            <tr><td class="mono mut">{{ a.ts }}</td><td class="mono">{{ a.actor }}</td><td>{{ a.action }}</td></tr>
+          {% else %}
+            <tr><td colspan="3" class="mut">Nothing logged here yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Modals -->
+<dialog id="m-pay">
+  <h3 style="margin-bottom:.25rem">Record a Payment</h3>
+  <p class="mut" style="margin-top:0;font-size:.88rem">Type a name or 6-digit Student ID to pick the exact student.</p>
+  <form method="post" action="/payment">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Student ID (or type name to search)</label>
+    <input name="uid" id="pay-uid" required autocomplete="off" placeholder="e.g. 110322 or Nitika" oninput="suggestId(this, 'pay-sug', 'student')">
+    <div id="pay-sug" class="ac-list"></div>
+    <label>Amount (&#8377;)</label><input name="amount" type="number" min="1" required>
+    <label>Mode</label><select name="mode"><option>UPI</option><option>Cash</option><option>Bank transfer</option></select>
+    <label>Transaction or note</label><input name="txn" placeholder="Optional reference">
+    <div style="display:flex;gap:.5rem;margin-top:1.2rem">
+      <button class="btn">Save &amp; Send Receipt</button>
+      <button class="btn soft" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="m-salary">
+  <h3 style="margin-bottom:.25rem">Record Teacher Salary</h3>
+  <form method="post" action="/salary">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Teacher ID (or type name to search)</label>
+    <input name="uid" required autocomplete="off" placeholder="e.g. TE4EF" oninput="suggestId(this, 'sal-sug', 'teacher')">
+    <div id="sal-sug" class="ac-list"></div>
+    <label>Month</label><input type="month" name="month" required>
+    <label>Amount (&#8377;)</label><input name="amount" type="number" min="1" required>
+    <div style="display:flex;gap:.5rem;margin-top:1.2rem">
+      <button class="btn">Save</button>
+      <button class="btn soft" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="m-fee">
+  <h3 style="margin-bottom:.25rem">Add a Fee</h3>
+  <p class="mut" style="margin-top:0;font-size:.88rem">Enter a class number (e.g. 11) or search a specific student.</p>
+  <form method="post" action="/fee/new">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Class number or Student ID</label>
+    <input name="target" required autocomplete="off" placeholder="e.g. 10 or 110601" oninput="suggestId(this, 'fee-sug', 'student')">
+    <div id="fee-sug" class="ac-list"></div>
+    <label>Fee name</label><input name="title" required placeholder="e.g. Term 2 Tuition">
+    <label>Amount (&#8377;)</label><input name="amount" type="number" min="1" required>
+    <label>Due date</label><input name="due" type="date" required>
+    <div style="display:flex;gap:.5rem;margin-top:1.2rem">
+      <button class="btn">Add Fee</button>
+      <button class="btn soft" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="m-teacher" style="max-width:740px">
+  <div class="panel-header" style="margin-bottom:.6rem">
+    <h3 style="margin:0">Add &amp; Manage Teachers</h3>
+    <a class="btn sm soft" href="/teachers">Full Faculty Editor &rarr;</a>
+  </div>
+  <form method="post" action="/teacher/new">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:.8rem">
+      <div><label>Teacher name</label><input name="name" required></div>
+      <div><label>Teacher ID</label><input name="uid" required placeholder="e.g. T001"></div>
+      <div><label>WhatsApp number</label><input name="phone" required></div>
+      <div><label>Password</label><input name="pw" required></div>
+      <div><label>Class (optional)</label><select name="cls"><option value="">Not assigned</option>{% for c in range(1,13) %}<option value="{{ c }}">Class {{ c }}</option>{% endfor %}</select></div>
+      <div><label>Section (optional)</label><select name="sec"><option value="">Not assigned</option>{% for y in 'ABCDEF' %}<option>{{ y }}</option>{% endfor %}</select></div>
+    </div>
+    <p style="margin-top:1rem"><button class="btn">Add Teacher</button></p>
+  </form>
+  <hr style="border:0;border-top:1px solid var(--line);margin:1.3rem 0">
+  <h3>Current Teachers &amp; Passwords</h3>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        {% for p in teachers %}
+          <tr>
+            <td>
+              <strong>{{ p.name }}</strong><br>
+              <small class="mono mut">{{ p.uid }}</small> &middot;
+              <small class="mono" style="color:var(--blue)">PW: {{ p.pw_plain or 'Set new below' }}</small>
+            </td>
+            <td>
+              <form method="post" action="/teacher/assign" style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+                <input type="hidden" name="t" value="{{ session.t }}">
+                <input type="hidden" name="uid" value="{{ p.uid }}">
+                <select name="cls" style="width:auto"><option value="">No class</option>{% for c in range(1,13) %}<option value="{{ c }}" {{ 'selected' if p.cls == c|string }}>Class {{ c }}</option>{% endfor %}</select>
+                <select name="sec" style="width:auto"><option value="">No sec</option>{% for y in 'ABCDEF' %}<option {{ 'selected' if y == p.sec }}>{{ y }}</option>{% endfor %}</select>
+                <input name="pw" placeholder="New password" style="width:9.5rem">
+                <button class="btn sm">Update</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td class="mut">No teachers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="dialog" style="margin-top:1rem"><button class="btn soft">Close</button></form>
+</dialog>
+
+<dialog id="m-post">
+  <h3 style="margin-bottom:.25rem">Post a Notice or Result</h3>
+  <form method="post" action="/notice" enctype="multipart/form-data">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Title</label><input name="title" required>
+    <label>Message</label><textarea name="body" rows="4" required></textarea>
+    <label>Picture (optional)</label><input type="file" name="img" accept="image/*">
+    <label>Where should this appear?</label>
+    <select name="place">
+      <option value="home">Main screen (home page)</option>
+      <option value="results">Results page (public)</option>
+      <option value="section">Students only (a new section for students)</option>
+      <option value="teachers">Teachers only (all teachers)</option>
+      <option value="selected">Specific students or teachers selected below</option>
+    </select>
+    <label>Section name (only for a new student section)</label><input name="secname" placeholder="e.g. Sports day">
+    <label>Select people (type name or ID to see suggestions with ID)</label>
+    <input id="ps" autocomplete="off" oninput="ps(this.value)" placeholder="e.g. Nitika or 110601">
+    <div id="sug" class="ac-list"></div>
+    <div id="chips" style="margin-top:.4rem"></div>
+    <div style="display:flex;gap:.5rem;margin-top:1.2rem">
+      <button class="btn">Publish</button>
+      <button class="btn soft" type="button" onclick="this.closest('dialog').close()">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+function tab(c, btn) {
+  document.querySelectorAll('.lg').forEach(function (t) { t.hidden = t.id !== 'lg-' + c; });
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
+}
+function filterDues(val) {
+  var q = val.toLowerCase();
+  document.querySelectorAll('#dues tbody tr').forEach(function (tr) {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function suggestFilter(val) {
+  var box = document.getElementById('staff-stu-sug');
+  box.innerHTML = '';
+  if (!val.trim()) return;
+  fetch('/people?q=' + encodeURIComponent(val.trim()))
+    .then(function (r) { return r.json(); })
+    .then(function (arr) {
+      arr.slice(0, 8).forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ac-item';
+        var tag = p.role === 'teacher' ? 'Teacher' : ('Class ' + (p.cls || '') + (p.sec || ''));
+        b.textContent = p.name + ' · ' + tag + ' · ' + p.uid;
+        b.onclick = function () {
+          var inp = document.getElementById('staff-stu-q');
+          inp.value = p.uid;
+          filterDues(p.uid);
+          box.innerHTML = '';
+        };
+        box.appendChild(b);
+      });
+    });
+}
+</script>
+{% endblock %}

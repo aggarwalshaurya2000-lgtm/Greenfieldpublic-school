@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel" style="max-width:660px;margin:auto">
+  <div class="sec-kicker">Faculty Recruitment</div>
+  <h2 style="margin-bottom:.35rem">Teacher Application</h2>
+  <p class="mut" style="margin-top:0">Share your credentials and preferred grades. Our office reviews every application promptly.</p>
+
+  <form method="post">
+    <input type="hidden" name="t" value="{{ session.t }}">
+    <label>Full name</label>
+    <input name="name" required placeholder="e.g. Meera Iyer">
+
+    <label>WhatsApp number</label>
+    <input name="phone" required inputmode="tel" placeholder="10-digit mobile number">
+
+    <label>Qualifications &amp; experience</label>
+    <textarea name="qual" rows="3" required placeholder="e.g. B.Ed, M.Sc Physics, 5 years of senior secondary teaching"></textarea>
+
+    <label>Classes you can teach (optional)</label>
+    <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.35rem">
+      {% for c in range(1,13) %}
+        <label style="display:inline-flex;gap:.35rem;align-items:center;margin:0;font-weight:500;padding:.38rem .7rem;border:1px solid var(--line-strong);border-radius:var(--pill);background:var(--bg-soft);cursor:pointer">
+          <input type="checkbox" name="cls" value="{{ c }}"> Class {{ c }}
+        </label>
+      {% endfor %}
+    </div>
+
+    <label style="display:flex;gap:.65rem;align-items:flex-start;margin-top:1.2rem;font-weight:400;color:var(--ink-2)">
+      <input type="checkbox" name="consent" style="margin-top:.25rem">
+      <span>I agree that {{ school }} stores this information and contacts me on WhatsApp about my application.</span>
+    </label>
+
+    <div style="margin-top:1.4rem">
+      <button class="btn lg" style="width:100%">Submit Application &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<div style="max-width:860px;margin:1rem auto 2rem">
+  <div class="sec-head center">
+    <div class="sec-kicker">Admissions &amp; Careers</div>
+    <h2>Join {{ school }}</h2>
+    <p class="mut">Select how you would like to apply. Applications are confirmed instantly with a WhatsApp reference number.</p>
+  </div>
+
+  <div class="grid" style="margin-top:2rem">
+    <a class="tile" href="/apply/student" style="padding:2rem">
+      <div>
+        <div class="tile-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <h3 style="margin-top:1rem;font-size:1.35rem">Apply as a Student</h3>
+        <span>Online admission form for Classes I to XII, including Senior Secondary stream selection for Class XI. Filled in by a parent or guardian.</span>
+      </div>
+      <span class="tile-arrow">Start Student Application &rarr;</span>
+    </a>
+
+    <a class="tile" href="/apply/teacher" style="padding:2rem">
+      <div>
+        <div class="tile-icon" style="background:rgba(94,92,230,.12);color:var(--indigo)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 style="margin-top:1rem;font-size:1.35rem">Apply as a Teacher</h3>
+        <span>Join our faculty team. Share your academic qualifications, teaching experience, and the classes you specialize in.</span>
+      </div>
+      <span class="tile-arrow" style="color:var(--indigo)">Start Faculty Application &rarr;</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

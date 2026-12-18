@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Teacher Access</div>
+    <h2 style="margin:0">Student &amp; Parent Directory</h2>
+    <p class="mut" style="margin:.35rem 0 0">Search any student across the school by name or 6-digit School ID to reach their parent or guardian.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <form method="get" style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem">
+    <input name="q" value="{{ qtext }}" placeholder="Search student name or 6-digit ID (e.g. 110322)..." style="flex:1;min-width:220px" autocomplete="off" oninput="liveFilterStudents(this.value)">
+    <button class="btn">Search</button>
+    {% if qtext %}<a class="btn soft" href="/teacher/directory">Clear</a>{% endif %}
+  </form>
+
+  <div class="table-wrap">
+    <table id="tdir-table">
+      <thead><tr><th>School ID</th><th>Student Name</th><th>Class &amp; Section</th><th>Parent WhatsApp</th></tr></thead>
+      <tbody>
+        {% for s in rows %}
+          <tr>
+            <td class="mono"><strong>{{ s.uid }}</strong></td>
+            <td><strong>{{ s.name }}</strong></td>
+            <td><span class="badge blue">Class {{ s.cls }} &middot; Sec {{ s.sec or 'A' }}</span></td>
+            <td class="mono">{{ s.phone or 'Not provided' }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="mut">No matching students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function liveFilterStudents(val) {
+  var q = val.toLowerCase();
+  document.querySelectorAll('#tdir-table tbody tr').forEach(function (tr) {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

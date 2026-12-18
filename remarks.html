@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="panel-header">
+  <div>
+    <div class="sec-kicker">Mentor Feedback</div>
+    <h2 style="margin:0">Class Teacher Remarks</h2>
+  </div>
+</div>
+
+<div style="display:grid;gap:1rem;max-width:760px">
+  {% for r in rows %}
+    <div class="panel" style="margin:0">
+      <p style="margin:0 0 .7rem;font-size:1.02rem;white-space:pre-line">{{ r.body }}</p>
+      <div class="mut" style="font-size:.84rem;font-weight:600">{{ r.who }} &middot; {{ r.ts }}</div>
+    </div>
+  {% else %}
+    <div class="panel"><p class="mut" style="margin:0">Your class teacher has not written a remark yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
